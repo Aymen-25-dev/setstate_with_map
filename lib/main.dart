@@ -1,205 +1,212 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyList());
+  runApp(MyApp());
 }
 
-class MyList extends StatefulWidget {
-  const MyList({super.key});
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
 
   @override
-  State<MyList> createState() => _MyListState();
+  State<MyApp> createState() => _MyAppState();
 }
 
-class _MyListState extends State<MyList> {
-  List<String> items = [];
+class _MyAppState extends State<MyApp> {
+  bool isdark = false;
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: isdark ? ThemeData.dark() : ThemeData.light(),
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text('SetState with map'),
+          centerTitle: true,
+          actions: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.light_mode_outlined),
+                Switch.adaptive(
+                  value: isdark,
+                  onChanged: (value) {
+                    setState(() {
+                      isdark = value;
+                    });
+                  },
+                ),
+                Padding(padding: EdgeInsets.only(right: 10),
+                child: Icon(Icons.dark_mode),)
+              ],
+            ),
+          ],
+        ),
+        body: P1(),
+      ),
+    );
+  }
+}
+
+class P1 extends StatefulWidget {
+  const P1({super.key});
+
+  @override
+  State<P1> createState() => _P1State();
+}
+
+class _P1State extends State<P1> {
+  Map<String, int> producted = {};
   String search = '';
-  List<String> get filteritems {
-    return items
-        .where((e) => e.toLowerCase().contains(search.toLowerCase()))
-        .toList();
+  Map<String, int> get filterproducted {
+    if (search.isEmpty) return producted;
+    return Map.fromEntries(
+      producted.entries.where(
+        (e) => e.key.toLowerCase().contains(search.toLowerCase()),
+      ),
+    );
   }
 
-  bool isdark = false;
-  final additems = TextEditingController();
-  final edititems = TextEditingController();
+  final addname = TextEditingController();
+  final addprice = TextEditingController();
   @override
   void dispose() {
-    additems.dispose();
-    edititems.dispose();
+    addname.dispose();
+    addprice.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: isdark ? ThemeData.dark() : ThemeData.light(),
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.blueAccent,
-          title: Text(
-            'My List',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-              fontStyle: FontStyle.italic,
+    return Scaffold(
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          SizedBox(height: 8),
+          TextField(
+            controller: addname,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'enter name',
             ),
           ),
-          centerTitle: true,
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: IconButton(
-                onPressed: () {
-                  setState(() {
-                    isdark = !isdark;
-                  });
-                },
-                icon: Icon(
-                  isdark ? Icons.dark_mode : Icons.light_mode,
-                  color: Colors.black87,
-                ),
-              ),
+          SizedBox(height: 8),
+          TextField(
+            controller: addprice,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'enter price',
             ),
-          ],
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              TextField(
-                controller: additems,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'enter your text ',
-                ),
-              ),
-              SizedBox(height: 7),
-              TextField(
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: 'Search 🔍🔍',
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    search = value;
-                  });
-                },
-              ),
-              SizedBox(height: 5),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  FloatingActionButton(
-                    onPressed: () {
-                      setState(() {
-                        items.sort();
-                      });
-                    },
-                    child: Icon(Icons.sort_by_alpha),
-                  ),
-                  FloatingActionButton(
-                    onPressed: () {
-                      if (additems.text.isNotEmpty) {
-                        setState(() {
-                          items.add(additems.text);
-                          additems.clear();
-                        });
-                      }
-                    },
-                    child: Icon(Icons.add),
-                  ),
-                  FloatingActionButton(
-                    onPressed: () {
-                      if (additems.text.isNotEmpty) {
-                        setState(() {
-                          items.clear();
-                        });
-                      }
-                    },
-                    child: Icon(Icons.cleaning_services),
-                  ),
-                ],
-              ),
-              Divider(indent: 1,),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: filteritems.length,
-                  itemBuilder: (context, index) {
-                    return Card(
-                      child: ListTile(
-                        leading: Text('${index + 1}'),
-                        title: Text(filteritems[index]),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) {
-                                    edititems.text = filteritems[index];
-                                    return AlertDialog(
-                                      title: Text('edit'),
-                                      content: TextField(
-                                        controller: edititems,
+          ),
+          SizedBox(height: 8),
+          TextField(
+            onChanged: (value) {
+              setState(() {
+                search = value;
+              });
+            },
+            decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'Search',
+            ),
+          ),
+          FloatingActionButton(onPressed: (){
+            if(addname.text.isNotEmpty&&addprice.text.isNotEmpty){
+              setState(() {
+                producted[addname.text]=int.parse(addprice.text);
+              });
+            }
+          },
+          child:Icon(Icons.add) ,
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filterproducted.length,
+              itemBuilder: (context, index) {
+                final entry = producted.entries.elementAt(index);
+                return Card(
+                  child: ListTile(
+                    title: Text(entry.key),
+                    subtitle: Text(entry.value.toString()),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                final editname = TextEditingController(
+                                  text: entry.key,
+                                );
+                                final editprice = TextEditingController(
+                                  text: entry.value.toString(),
+                                );
+                                return AlertDialog(
+                                  title: Text('edit'),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      TextField(
+                                        controller: editname,
                                         decoration: InputDecoration(
                                           border: OutlineInputBorder(),
+                                          labelText: 'edit name',
                                         ),
                                       ),
-                                      actions: [
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            IconButton(
-                                              onPressed: () {
-                                                int id = items.indexOf(
-                                                  filteritems[index],
-                                                );
-                                                setState(() {
-                                                  items[id] = edititems.text;
-                                                  edititems.clear();
-                                                });
-                                                Navigator.pop(context);
-                                              },
-                                              icon: Icon(Icons.save_as),
-                                            ),
-                                            IconButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              icon: Icon(Icons.cancel),
-                                            ),
-                                          ],
+                                      TextField(
+                                        controller: editprice,
+                                        decoration: InputDecoration(
+                                          border: OutlineInputBorder(),
+                                          labelText: 'edit price',
                                         ),
-                                      ],
-                                    );
-                                  },
+                                      ),
+                                    ],
+                                  ),
+                                  
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text('canel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        producted.remove(entry.key);
+                                        if (editname.text.isNotEmpty &&
+                                            editprice.text.isNotEmpty) {
+                                          setState(() {
+                                            producted[editname.text] =
+                                                int.parse(editprice.text);
+                                          });
+                                        }
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text('save'),
+                                    ),
+                                  ],
                                 );
                               },
-                              icon: Icon(Icons.edit),
-                            ),
-                            IconButton(
-                              onPressed: () {
-                                int id2 = items.indexOf(filteritems[index]);
-                                setState(() {
-                                  items.removeAt(id2);
-                                });
-                              },
-                              icon: Icon(Icons.delete_forever_outlined),
-                            ),
-                          ],
+                            );
+                          },
+                          icon: Icon(Icons.edit_calendar),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              producted.remove(entry.key);
+                            });
+                          },
+                          icon: Icon(Icons.delete_forever),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
